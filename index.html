@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pink Boutique - Professional Cloud</title>
+    <style>
+        /* အနောက်ခံကာလာကို အဖြူမဟုတ်ဘဲ နုအေးသော Pink Lavender ပြောင်းထားပါသည် */
+        :root { --pink-bg: #fdf2f8; --pink-main: #ff85c0; --pink-dark: #d53f8c; --border-color: #fbcfe8; --accent-blue: #3182ce; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--pink-bg); padding: 10px; margin: 0; color: #4a5568; }
+        .greeting { background: linear-gradient(135deg, #f687b3, #d53f8c); color: white; padding: 18px; border-radius: 20px; text-align: center; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(213,63,140,0.2); font-weight: bold; }
+        .card { background: white; padding: 18px; border-radius: 20px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); border: 1px solid var(--border-color); }
+        h2 { color: var(--pink-dark); text-align: center; font-size: 1.2rem; margin-top: 0; margin-bottom: 15px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        
+        /* Input & Search */
+        input { width: 100%; padding: 12px; margin: 8px 0; border-radius: 12px; border: 1.5px solid var(--border-color); box-sizing: border-box; outline: none; transition: 0.3s; }
+        input:focus { border-color: var(--pink-main); box-shadow: 0 0 0 3px rgba(255,133,192,0.2); }
+        .search-box { position: sticky; top: 0; background: white; z-index: 10; margin-bottom: 10px; border-radius: 12px; }
+        
+        .img-box { border: 2px dashed var(--pink-main); border-radius: 15px; padding: 15px; text-align: center; margin: 10px 0; background: #fff; cursor: pointer; }
+        #previewImg { width: 100%; max-height: 150px; object-fit: contain; display: none; border-radius: 10px; }
+        .btn-add { width: 100%; padding: 15px; border: none; border-radius: 12px; background: var(--pink-main); color: white; font-weight: bold; cursor: pointer; font-size: 1rem; }
+
+        /* Tables */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.85rem; }
+        th { background: #fce7f3; color: var(--pink-dark); padding: 12px 5px; border: 1px solid var(--border-color); }
+        td { padding: 12px 5px; border: 1px solid var(--border-color); text-align: center; vertical-align: middle; background: #fff; }
+        .display-img { width: 60px; height: 60px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border-color); }
+        
+        /* Badges & Text */
+        .qty-num { font-size: 1.2rem; font-weight: bold; color: var(--pink-dark); }
+        .price-info { font-size: 0.75rem; color: #718096; line-height: 1.4; display: block; margin-top: 4px; }
+        .discount-info { color: #e53e3e; font-size: 0.7rem; font-weight: bold; display: block; } /* ဈေးလျှော့နိုင်သည့်ပမာဏ */
+        
+        /* Buttons */
+        .btn-sell { background: var(--accent-blue); color: white; border: none; padding: 10px; border-radius: 8px; cursor: pointer; width: 100%; font-weight: bold; }
+        .btn-del { background: #feb2b2; color: #c53030; border: none; padding: 8px; border-radius: 8px; cursor: pointer; }
+
+        /* Sales Logs (သပ်ရပ်သော မျဉ်းများဖြင့်) */
+        .log-table { width: 100%; }
+        .log-table tr { border-bottom: 1.5px solid #edf2f7; }
+        .profit-text { color: #38a169; font-weight: bold; font-size: 1rem; } /* အမြတ် အစိမ်းရောင် */
+        .summary-box { background: var(--accent-blue); color: white; padding: 18px; border-radius: 15px; text-align: center; margin-top: 20px; font-weight: bold; box-shadow: 0 4px 12px rgba(49,130,206,0.3); }
+        
+        .loader { display:none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.7); z-index: 100; justify-content: center; align-items: center; font-weight: bold; color: var(--pink-dark); }
+    </style>
+</head>
+<body>
+
+<div id="loading" class="loader">🌸 ခဏစောင့်ပါ...</div>
+
+<div class="container">
+    <div class="greeting">✨ Pink Boutique Cloud System v3 ✨</div>
+
+    <div class="card">
+        <h2>🛍️ ပစ္စည်းသစ်ထည့်ရန်</h2>
+        <input type="text" id="itemName" placeholder="အထည်အမည်">
+        <div class="img-box" onclick="document.getElementById('fileIn').click()">
+            <img id="previewImg">
+            <span id="uploadTxt">📸 ပုံရွေးရန်နှိပ်ပါ</span>
+            <input type="file" id="fileIn" accept="image/*" style="display:none" onchange="processFile(event)">
+        </div>
+        <div style="display:flex; gap:10px;">
+            <input type="number" id="buyP" placeholder="ဝယ်ဈေး">
+            <input type="number" id="sellP" placeholder="ရောင်းဈေး">
+        </div>
+        <input type="number" id="qty" placeholder="အရေအတွက်">
+        <button class="btn-add" onclick="saveToCloud()">သိမ်းဆည်းမည်</button>
+    </div>
+
+    <div class="card">
+        <h2>📦 လက်ကျန်စာရင်း</h2>
+        <input type="text" id="invSearch" class="search-box" placeholder="🔍 လက်ကျန်ထဲမှ ရှာရန်..." onkeyup="filterInventory()">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:10%">စဉ်</th>
+                    <th>ပုံ/အမည်</th>
+                    <th style="width:15%">ကျန်</th>
+                    <th style="width:25%">ရောင်း</th>
+                    <th style="width:10%"></th>
+                </tr>
+            </thead>
+            <tbody id="inventoryBody"></tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>🕒 အရောင်းမှတ်တမ်း</h2>
+        <input type="text" id="logSearch" class="search-box" placeholder="🔍 မှတ်တမ်းထဲမှ ရှာရန်..." onkeyup="filterLogs()">
+        <table class="log-table">
+            <thead>
+                <tr>
+                    <th style="width:10%">စဉ်</th>
+                    <th>အထည်အမည်</th>
+                    <th style="width:30%">အမြတ်</th>
+                </tr>
+            </thead>
+            <tbody id="salesLogs"></tbody>
+        </table>
+        <div id="monthlyBox" class="summary-box">🗓️ ယခုလ စုစုပေါင်းအမြတ် - 0 Ks</div>
+    </div>
+</div>
+
+<script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzUTRFKOAakTGmLt0iul44vGP4M0W1dyKMtwFiRzvZO3EL234DE0WLaimN-VxP-8Vv95Q/exec";
+    let allInventory = [];
+    let allLogs = [];
+    let base64Image = "";
+
+    function processFile(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.src = e.target.result;
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    canvas.width = 300; canvas.height = img.height * (300/img.width);
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    base64Image = canvas.toDataURL('image/jpeg', 0.7);
+                    document.getElementById('previewImg').src = base64Image;
+                    document.getElementById('previewImg').style.display = 'block';
+                    document.getElementById('uploadTxt').style.display = 'none';
+                }
+            }
+            reader.readAsDataURL(file);
+        }
+    }
+
+    async function saveToCloud() {
+        const name = document.getElementById('itemName').value;
+        const buy = document.getElementById('buyP').value;
+        const sell = document.getElementById('sellP').value;
+        const qty = document.getElementById('qty').value;
+        if(!name || !qty) return alert("အချက်အလက်ပြည့်စုံစွာဖြည့်ပါ");
+        
+        toggleLoader(true);
+        await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "add", name, buy, sell, qty, img: base64Image }) });
+        location.reload();
+    }
+
+    async function loadData() {
+        toggleLoader(true);
+        const response = await fetch(SCRIPT_URL);
+        const data = await response.json();
+        allInventory = data.inventory;
+        allLogs = data.logs;
+        
+        renderInventory(allInventory);
+        renderLogs(allLogs);
+        toggleLoader(false);
+    }
+
+    function renderInventory(items) {
+        const body = document.getElementById('inventoryBody');
+        body.innerHTML = "";
+        items.forEach((i, index) => {
+            const maxDiscount = i.sell - i.buy; // အမြတ်ထက်မကျော်သော ဈေးလျှော့နိုင်မှု
+            body.innerHTML += `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td style="text-align:left; padding-left:10px;">
+                        <img src="${i.img}" class="display-img" onerror="this.src='https://via.placeholder.com/60'">
+                        <br><b>${i.name}</b>
+                        <span class="price-info">ဝယ်: ${parseInt(i.buy).toLocaleString()} | ရောင်း: ${parseInt(i.sell).toLocaleString()}</span>
+                        <span class="discount-info">⚠ လျှော့နိုင်: ${maxDiscount.toLocaleString()} ထိ</span>
+                    </td>
+                    <td><span class="qty-num">${i.qty}</span></td>
+                    <td>
+                        <input type="number" id="sq-${i.id}" value="1" style="width:50px; padding:5px; margin-bottom:5px;">
+                        <button class="btn-sell" onclick="sellItem('${i.id}', ${i.qty}, ${i.buy}, ${i.sell})">ရောင်း</button>
+                    </td>
+                    <td><button class="btn-del" onclick="deleteItem('${i.id}')">🗑️</button></td>
+                </tr>
+            `;
+        });
+    }
+
+    function renderLogs(logs) {
+        const logBox = document.getElementById('salesLogs');
+        logBox.innerHTML = "";
+        let mProfit = 0;
+        const curMonth = new Date().getMonth();
+
+        logs.slice().reverse().forEach((l, index) => {
+            const logDate = new Date(l.date);
+            if(logDate.getMonth() === curMonth) mProfit += parseFloat(l.profit);
+
+            logBox.innerHTML += `
+                <tr>
+                    <td>${logs.length - index}</td>
+                    <td style="text-align:left; padding-left:10px;">
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <img src="${l.img}" style="width:40px; height:40px; border-radius:5px; object-fit:cover;">
+                            <div>
+                                <b>${l.name}</b> (${l.qty} ခု)<br>
+                                <small style="color:#a0aec0;">${logDate.toLocaleString('en-GB')}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="profit-text">${parseFloat(l.profit).toLocaleString()}</td>
+                </tr>
+            `;
+        });
+        document.getElementById('monthlyBox').innerText = `🗓️ ယခုလ စုစုပေါင်းအမြတ် - ${mProfit.toLocaleString()} Ks`;
+    }
+
+    function filterInventory() {
+        const term = document.getElementById('invSearch').value.toLowerCase();
+        const filtered = allInventory.filter(i => i.name.toLowerCase().includes(term));
+        renderInventory(filtered);
+    }
+
+    function filterLogs() {
+        const term = document.getElementById('logSearch').value.toLowerCase();
+        const filtered = allLogs.filter(l => l.name.toLowerCase().includes(term));
+        renderLogs(filtered);
+    }
+
+    async function sellItem(id, curQty, buy, sell) {
+        const sQty = document.getElementById('sq-'+id).value;
+        if(curQty - sQty < 0) return alert("လက်ကျန်မလောက်ပါ");
+        toggleLoader(true);
+        await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "sell", id, newQty: curQty-sQty, sellQty: sQty, profit: (sell-buy)*sQty }) });
+        location.reload();
+    }
+
+    async function deleteItem(id) {
+        if(!confirm("ဖျက်မှာ သေချာပါသလား?")) return;
+        toggleLoader(true);
+        await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "delete", id }) });
+        location.reload();
+    }
+
+    function toggleLoader(show) { document.getElementById('loading').style.display = show ? 'flex' : 'none'; }
+
+    loadData();
+</script>
+</body>
+</html>
